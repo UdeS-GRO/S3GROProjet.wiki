@@ -39,13 +39,24 @@ void PID::run(){
             atGoal_ = true;
             enable_ = false;
             if (atGoalFunc != nullptr){     
-                atGoalFunc();                     // Appel de PIDgoalReached(...)
+                atGoalFunc();                      // Appel de PIDgoalReached(...)
             }
         }else{
-            commandFunc_(computeCommand(error));  // Envoie au moteur la commande calculée (PIDcommand(...)).
+            commandFunc_(computeCommand(error));   // Envoie au moteur la commande calculée (PIDcommand(...)).
         }
        lastMeasureTime_ =  measureTime_;
     }
 
 }
 ```
+L'objet PID peut être configuré dynamiquement avec des fonctions différentes selon les besoins. C'est le rôle des appels aux méthodes ``set*Func(...)`` au moment de créer l'objet pid_ dans le fichier principal. Donc, lorsqu'on fait un appel à ``measurementFunc_()`` dans le code du PID, on fait indirectement un appel à la fonction configurée par ``setMeasurementFunc``, qui dans le code de départ est ``PIDmeasurement``.
+
+On voit bien le calcul de l'erreur (variable ``double error``) à partir de la mesure fournie par ``PIDmeasurement`` dès le début de la fonction.
+
+Ensuite, on vérifie si la consigne a été atteinte en vérifiant si l'erreur tombe sous un certain seuil (``epsilon``). Si c'est le cas, la méthode run() fera un appel à PIDgoalReached() afin d'avertir automatiquement que le but a été atteint, ce qui pourrait être utilisé pour signaler des transitions dans votre machine à états finis.
+
+Finalement, une fois la commande calculée par ``computeCommand(...)``, qui se charge de tous les calculs (erreur proportionnelle, dérivée et intégrale), on peut la transmettre par le biais de ``PIDcommand``.
+
+Vous devez donc au moins modifier la méthode ``PIDmeasurement`` pour récupérer la position du robot (ou l'angle du pendule) et modifier ``PIDcommand`` pour transmettre le résultat au moteur (normalement avec ``setPWM(...)``).
+
+Finalement, vous avez probablement aussi remarqué qu'il n'y avait qu'un seul objet PID, alors que votre système en possède probablement deux. Vous devez donc créer un deuxième objet PID, tout en lui affectant des méthodes de mesure et de commande différentes. En effet, le deuxième PID ne suit pas la position du chariot, mais l'angle de votre pendule, et vous devrez penser à une méthode de commande qui permet de combiner les sorties des deux PIDs.
