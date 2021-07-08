@@ -49,11 +49,11 @@ void PID::run(){
 
 }
 ```
-L'objet PID peut être configuré dynamiquement avec des fonctions différentes selon les besoins. C'est le rôle des appels aux méthodes ``set*Func(...)`` au moment de créer l'objet pid_ dans le fichier principal. Donc, lorsqu'on fait un appel à ``measurementFunc_()`` dans le code du PID, on fait indirectement un appel à la fonction configurée par ``setMeasurementFunc``, qui dans le code de départ est ``PIDmeasurement``.
+L'objet PID peut être configuré dynamiquement avec des fonctions différentes selon les besoins. C'est le rôle des appels aux méthodes ``set*Func(...)`` au moment de créer l'objet ``pid_`` dans le fichier principal. Donc, lorsqu'on fait un appel à ``measurementFunc_()`` dans le code du PID, on fait indirectement un appel à la fonction configurée par ``setMeasurementFunc``, qui dans le code de départ est ``PIDmeasurement``.
 
 On voit bien le calcul de l'erreur (variable ``double error``) à partir de la mesure fournie par ``PIDmeasurement`` dès le début de la fonction.
 
-Ensuite, on vérifie si la consigne a été atteinte en vérifiant si l'erreur tombe sous un certain seuil (``epsilon``). Si c'est le cas, la méthode run() fera un appel à PIDgoalReached() afin d'avertir automatiquement que le but a été atteint, ce qui pourrait être utilisé pour signaler des transitions dans votre machine à états finis.
+Ensuite, on vérifie si la consigne a été atteinte en vérifiant si l'erreur tombe sous un certain seuil (``epsilon``). Si c'est le cas, la méthode ``run()`` fera un appel à ``PIDgoalReached()`` afin d'avertir automatiquement que le but a été atteint, ce qui pourrait être utilisé pour signaler des transitions dans votre machine à états finis.
 
 Finalement, une fois la commande calculée par ``computeCommand(...)``, qui se charge de tous les calculs (erreur proportionnelle, dérivée et intégrale), on peut la transmettre par le biais de ``PIDcommand``.
 
